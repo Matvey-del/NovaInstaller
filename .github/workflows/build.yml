@@ -1,0 +1,37 @@
+name: NovaInstaller Win7 x64
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build x64
+        shell: powershell
+        run: |
+          msbuild .\NovaInstaller.csproj /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:PlatformTarget=x64 /p:Prefer32Bit=false /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path .\bin\Release\NovaInstaller.exe)) { throw 'NovaInstaller.exe was not produced' }
+      - name: Package
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item .\bin\Release\NovaInstaller.exe .\dist\NovaInstaller.exe
+          Copy-Item .\README_RU.md .\dist\README.txt
+          Compress-Archive -Path .\dist\* -DestinationPath .\NovaInstaller-Win7-x64.zip -Force
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaInstaller-Win7-x64
+          path: |
+            dist/NovaInstaller.exe
+            NovaInstaller-Win7-x64.zip
+          if-no-files-found: error
+          retention-days: 30
