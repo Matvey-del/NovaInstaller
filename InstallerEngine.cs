@@ -47,7 +47,7 @@ namespace NovaInstaller {
             }
         }
         public static void RegisterMsiVerb(string appPath) {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Software\Classes\\Msi.Package\shell\\Install with Nova\command")) {
+            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Msi.Package\shell\Install with Nova\command")) {
                 key.SetValue("", "\"" + appPath + "\" \"%1\"");
             }
         }
